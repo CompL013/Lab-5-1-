@@ -1,0 +1,48 @@
+public class Main {
+    private static final Object lock1 = new Object();
+    private static final Object lock2 = new Object();
+    private static final Object lock3 = new Object();
+
+    static class T1 extends Thread {
+        public void run() {
+            synchronized (lock1) {
+                System.out.println("T1 got lock1");
+                try { Thread.sleep(100); } catch (Exception e) {}
+                synchronized (lock2) {
+                    System.out.println("T1 got lock2");
+                }
+            }
+        }
+    }
+    static class T2 extends Thread {
+        public void run() {
+            synchronized (lock2) {
+                System.out.println("T2 got lock2");
+                try { Thread.sleep(100); } catch (Exception e) {}
+                synchronized (lock3) {
+                    System.out.println("T2 got lock3");
+                }
+            }
+        }
+    }
+    static class T3 extends Thread {
+        public void run() {
+            synchronized (lock3) {
+                System.out.println("T3 got lock3");
+                try { Thread.sleep(100); } catch (Exception e) {}
+                synchronized (lock1) {
+                    System.out.println("T3 got lock1");
+                }
+            }
+        }
+    }
+    public static void main(String[] args) {
+        Thread t1 = new T1();
+        Thread t2 = new T2();
+        Thread t3 = new T3();
+
+        t1.start();
+        t2.start();
+        t3.start();
+    }
+}
